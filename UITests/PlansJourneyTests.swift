@@ -17,7 +17,9 @@ final class PlansJourneyTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Open a mutual connection in Connections to start a conversation."].exists)
         let content = app.scrollViews["messages.content"]
         XCTAssertTrue(content.waitForExistence(timeout: 5))
-        XCTAssertLessThan(edit.frame.maxY - content.frame.minY, 180)
+        // Scroll-view bounds extend under the navigation bar; measure visible headroom.
+        let navigationBottom = app.navigationBars.firstMatch.frame.maxY
+        XCTAssertLessThan(edit.frame.maxY - navigationBottom, 180)
         XCTAssertEqual(empty.frame.minX - content.frame.minX, 28, accuracy: 1)
         attach(app, name: "Compact Plans and empty messages")
     }
