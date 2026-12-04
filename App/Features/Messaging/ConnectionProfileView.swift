@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct ConnectionProfileView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: ConnectionProfileModel
     @Environment(\.scenePhase) private var scenePhase
 
@@ -24,7 +25,7 @@ struct ConnectionProfileView: View {
             }
             .padding(28).frame(maxWidth: 520, alignment: .leading).frame(maxWidth: .infinity)
         }
-        .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+        .brandedBackground().foregroundStyle(theme.ink)
         .navigationTitle("").navigationBarTitleDisplayMode(.inline)
         .toolbar { BrandNavigationLogo() }
         .toolbar(.hidden, for: .tabBar)

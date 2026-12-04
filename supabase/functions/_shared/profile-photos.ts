@@ -13,10 +13,11 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Only authorized feed projections may reach this profile-only signer. */
 export async function signProfilePhotos(
-  profiles: Card[],
+  profiles: Pick<Card, "id">[],
   projectURL: string,
   headers: Record<string, string>,
   send: typeof fetch,
+  options: { mainPhotoOnly?: boolean; allowMissingMainPhotoFor?: string } = {},
 ): Promise<Map<string, string>> {
   const people = [...new Set(profiles.map((card) => card.id))];
   if (!people.length) return new Map();
@@ -42,18 +43,24 @@ export async function signProfilePhotos(
     !Array.isArray(paths) || paths.length > people.length * 3 ||
     new Set(paths).size !== paths.length ||
     paths.some((path) => !permitted.has(path)) ||
-    people.some((id) => !paths.includes(`${id}/profile.jpg`))
+    people.some((id) =>
+      id !== options.allowMissingMainPhotoFor &&
+      !paths.includes(`${id}/profile.jpg`)
+    )
   ) {
     throw new Error("Invalid photo metadata");
   }
+  const signingPaths = options.mainPhotoOnly
+    ? paths.filter((path) => path.endsWith("/profile.jpg"))
+    : paths;
   const urls = new Map<string, string>();
-  if (!paths.length) return urls;
+  if (!signingPaths.length) return urls;
   const signed = await send(
     `${projectURL}/storage/v1/object/sign/private-photos`,
     {
       method: "POST",
       headers,
-      body: JSON.stringify({ paths, expiresIn: 60 }),
+      body: JSON.stringify({ paths: signingPaths, expiresIn: 60 }),
       signal: AbortSignal.timeout(15_000),
     },
   );
@@ -62,7 +69,7 @@ export async function signProfilePhotos(
   if (!Array.isArray(results)) throw new Error("Invalid photo response");
   for (const item of results) {
     if (
-      paths.includes(item.path) && typeof item.signedURL === "string" &&
+      signingPaths.includes(item.path) && typeof item.signedURL === "string" &&
       !item.error && !urls.has(item.path)
     ) {
       const expected = `/object/sign/private-photos/${item.path}?`;
@@ -72,7 +79,7 @@ export async function signProfilePhotos(
       urls.set(item.path, `${projectURL}/storage/v1${item.signedURL}`);
     }
   }
-  if (urls.size !== paths.length) throw new Error("Missing photos");
+  if (urls.size !== signingPaths.length) throw new Error("Missing photos");
   return urls;
 }
 

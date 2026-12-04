@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct ChatView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: ChatModel
     private let messagingService: any MessagingService
     private let reportingService: (any ProfileReportingService)?
@@ -41,7 +42,7 @@ struct ChatView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(peer.firstName).font(.title2).accessibilityIdentifier("chat.peer")
                             Label(peer.jobTitle, systemImage: "briefcase")
-                                .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                                .font(.caption).foregroundStyle(theme.secondaryInk)
                         }
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption)
@@ -55,7 +56,7 @@ struct ChatView: View {
             }
             history
         }
-        .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+        .brandedBackground().foregroundStyle(theme.ink)
         .safeAreaInset(edge: .bottom) { if model.conversation != nil && !model.isUnavailable { composer } }
         .navigationTitle("").navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
@@ -121,7 +122,7 @@ struct ChatView: View {
                     }
                     if model.conversation != nil && model.messages.isEmpty && !model.isLoading {
                         Text("Say hello.").font(.system(.title2, design: .serif))
-                        Text("Make a plan to meet up.").foregroundStyle(BrandTheme.secondaryInk)
+                        Text("Make a plan to meet up.").foregroundStyle(theme.secondaryInk)
                     }
                     ForEach(model.messages) { message in
                         MessageBubble(
@@ -138,13 +139,13 @@ struct ChatView: View {
                         MessageBubble(text: pending.body, timestamp: nil, isOwn: true)
                             .opacity(0.65)
                         Text(model.isSending ? "Sending…" : "Not confirmed")
-                            .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                            .font(.caption).foregroundStyle(theme.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     if model.isLoading { ProgressView() }
                     if let error = model.errorMessage {
                         Text(error).font(.callout).foregroundStyle(
-                            model.isUnavailable ? BrandTheme.secondaryInk : .red
+                            model.isUnavailable ? theme.secondaryInk : .red
                         )
                         .accessibilityIdentifier("chat.error")
                         if !model.isUnavailable && !model.olderPageFailed {
@@ -210,15 +211,16 @@ struct ChatView: View {
                     : "\(model.draft.unicodeScalars.count)/\(MessageText.maximumLength)"
             )
             .font(.caption)
-            .foregroundStyle(BrandTheme.secondaryInk)
+            .foregroundStyle(theme.secondaryInk)
             .accessibilityIdentifier("chat.characterCount")
         }
         .padding(.horizontal, 28).padding(.vertical, 12)
-        .background(BrandTheme.background)
+        .brandedBackground()
     }
 }
 
 private struct MessageBubble: View {
+    @Environment(\.brandTheme) private var theme
     let text: String
     let timestamp: String?
     let isOwn: Bool
@@ -239,14 +241,14 @@ private struct MessageBubble: View {
             Text(text).textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(14)
-                .foregroundStyle(isOwn ? BrandTheme.background : BrandTheme.ink)
+                .foregroundStyle(isOwn ? theme.background : theme.ink)
                 .background(
-                    isOwn ? BrandTheme.ink : BrandTheme.sage.opacity(0.25),
+                    isOwn ? theme.primary : theme.sage.opacity(0.25),
                     in: RoundedRectangle(cornerRadius: BrandTheme.textCornerRadius))
 
             if let timestamp, let date = MessageText.date(timestamp) {
                 Text(date, format: .dateTime.month(.abbreviated).day().hour().minute())
-                    .font(.caption2).foregroundStyle(BrandTheme.secondaryInk)
+                    .font(.caption2).foregroundStyle(theme.secondaryInk)
             }
         }
     }

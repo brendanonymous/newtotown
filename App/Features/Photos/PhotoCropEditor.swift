@@ -8,6 +8,7 @@ struct PhotoCropSelection: Identifiable {
 }
 
 struct PhotoCropEditor: View {
+    @Environment(\.brandTheme) private var theme
     let selection: PhotoCropSelection
     let onChoose: (Data) -> Void
     @State private var controller = PhotoCropController()
@@ -19,7 +20,7 @@ struct PhotoCropEditor: View {
             ScrollView {
                 VStack(spacing: 24) {
                     Text("Pinch to zoom. Drag to position your photo.")
-                        .foregroundStyle(BrandTheme.secondaryInk)
+                        .foregroundStyle(theme.secondaryInk)
                     PhotoCropViewport(image: selection.image, controller: controller)
                         .frame(height: ProfilePhotoLayout.height)
                         .brandPhotoStyle()
@@ -29,7 +30,7 @@ struct PhotoCropEditor: View {
                 }
                 .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
             }
-            .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+            .foregroundStyle(theme.ink).brandedBackground()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Use photo") {

@@ -15,7 +15,7 @@ The supplied SVG defines the palette:
 | Deep sage | `#A7AF98` | Gradient reference; retained in the supplied artwork |
 | Warm white | `#FBF8F4` | Light background and dark-mode primary text |
 
-`BrandTheme` retains contrasting ink (`#293B30`), secondary ink (`#596653`), and dark surfaces. The app follows the device appearance. `BrandMark` draws the shared image, `BrandNavigationLogo` positions it in the navigation bar, and each screen or its parent adds `.toolbar { BrandNavigationLogo() }`. The welcome screen places a larger `BrandMark` directly in its content.
+`BrandTheme` retains contrasting ink (`#293B30`), secondary ink (`#596653`), and dark surfaces. The app follows the device appearance. `BrandMark` draws the account’s matching image, `BrandNavigationLogo` positions it in the navigation bar, and each screen or its parent adds `.toolbar { BrandNavigationLogo() }`. The welcome screen places a larger `BrandMark` directly in its content.
 
 Commit the masters, export script, and generated assets together. The normal app's display name is **NewToTown** and the separate test app is **NewToTown Test**. App Store Connect's listing name is separate.
 
@@ -33,3 +33,11 @@ keep their specialized behavior.
 ## Connections icon
 
 `Handshake.imageset` uses the supplied Font Awesome Free 7.3.1 solid handshake SVG. Its original paths and embedded copyright/license notice are preserved; only a 30-point intrinsic canvas size is added to balance its padded artwork with the adjacent system symbols. The asset keeps vector representation and template rendering, so the tab bar supplies its selected/unselected tint in light and dark appearance. No icon package is required. Source: [Font Awesome Handshake Solid](https://fontawesome.com/icons/classic/solid/handshake?style=solid); [Font Awesome Free license](https://fontawesome.com/license/free).
+
+## Women’s matching artwork
+
+`Design/Brand/Women` contains Plum and inverse Linen colorways, each with square app-icon and transparent rounded-logo PNGs at 1024 and 8192 pixels, plus the matching editable SVGs. The default female in-app logo is Plum with the Linen monogram. `BrandLogoWomen.imageset` bundles only its 1024-pixel rounded export. The existing male logo and app icon are retained.
+
+Regenerate with `swift -O scripts/render-women-brand-assets.swift`. The script reads the light primary/background colors from `Sources/NewToTownCore/Branding/Templates/Women/theme.json`. It maps the approved PNG master’s sage/warm-white colors to those theme colors at the same pixel coordinates, preserving its texture, monogram placement, and original transparency, including antialiased rounded edges. It does not replace the monogram with a font or redraw it from the approximate SVG trace. The editable SVGs retain the supplied paths and tile geometry, with only hex color tokens changed; they retain the original tracing’s limitations relative to the PNGs. These 8192-pixel files inherit the original pack’s upscaled resolution.
+
+Square exports are opaque and ready for an iOS app icon. This change generates the female icon assets and uses the matching logo inside the app; automatic home-screen alternate-icon switching is not configured.

@@ -1,0 +1,60 @@
+{
+  "id": "women",
+  "name": "Rose & Linen",
+  "colors": {
+    "background": [
+      "FBF7F5",
+      "281D26"
+    ],
+    "inputSurface": [
+      "F3E9F1",
+      "3C2B37"
+    ],
+    "accent": [
+      "F7A8C4",
+      "C782A3"
+    ],
+    "text": [
+      "2B1F28",
+      "FBF7F5"
+    ],
+    "secondaryText": [
+      "766572",
+      "CAB3C2"
+    ],
+    "primary": [
+      "7C3A6B",
+      "E6ACCE"
+    ]
+  },
+  "watermark": {
+    "enabled": true,
+    "opacity": 0.12
+  },
+  "copy": {
+    "welcomeTitle": "Make real friends in your city.",
+    "profilePrompt": "What are you up for?",
+    "profilePlaceholder": "e.g. New to Scottsdale! Coffee, hikes, and finding a solid workout buddy.",
+    "plansTitle": "Plans",
+    "plansPrompt": "What’s the plan?",
+    "plansPlaceholder": "Drinks at the Beverly",
+    "plansAudience": "Your connections can see this for 24 hours.",
+    "slides": [
+      {
+        "symbol": "person.2",
+        "title": "Friends. Simply.",
+        "message": "NewToTown is for platonic friendship.\nNo dating or sexual solicitation."
+      },
+      {
+        "symbol": "heart",
+        "title": "Keep it kind.",
+        "message": "Good friendships start with kindness. Treat others with respect, and report behavior that crosses the line."
+      },
+      {
+        "symbol": "lock",
+        "title": "Your profile on your terms.",
+        "message": "When you join Discovery, others can see your name, job, bio, interests, and photos. You’re always in control. Remove photos or hide your profile whenever you want."
+      }
+    ]
+  }
+}

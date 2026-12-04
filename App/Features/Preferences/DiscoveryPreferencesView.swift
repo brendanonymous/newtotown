@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct DiscoveryPreferencesView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: DiscoveryPreferencesModel
     let interestsService: (any InterestsService)?
     let onSaved: () -> Void
@@ -37,7 +38,7 @@ struct DiscoveryPreferencesView: View {
                 Text(
                     "Choose who appears in Discovery. Your existing connections and conversations stay available."
                 )
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Minimum age").font(.subheadline)
                     TextField("Minimum age", text: $model.minimumAge)
@@ -48,7 +49,7 @@ struct DiscoveryPreferencesView: View {
                         .keyboardType(.numberPad).textFieldStyle(BrandTextFieldStyle())
                         .accessibilityIdentifier("preferences.maximumAge")
                     Text("Leave maximum age blank for no upper limit.")
-                        .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                        .font(.caption).foregroundStyle(theme.secondaryInk)
                 }
                 .disabled(model.saved == nil || model.isBusy)
                 if let validation = model.validationMessage {
@@ -72,14 +73,15 @@ struct DiscoveryPreferencesView: View {
                         }
                     }
                 }
-                .buttonStyle(BrandActionButtonStyle()).tint(BrandTheme.ink)
-                .foregroundStyle(model.canSave ? BrandTheme.background : BrandTheme.secondaryInk)
+                .buttonStyle(BrandActionButtonStyle()).tint(theme.primary)
+                .foregroundStyle(model.canSave ? theme.background : theme.secondaryInk)
                 .disabled(!model.canSave).opacity(model.canSave ? 1 : 0.75)
                 .accessibilityIdentifier("preferences.save")
+                .frame(maxWidth: .infinity, alignment: .center)
             }
             .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
-        .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+        .brandedBackground().foregroundStyle(theme.ink)
         .scrollDismissesKeyboard(.interactively)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { BrandNavigationLogo() }

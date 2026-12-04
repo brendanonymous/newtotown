@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct DiscoveryView: View {
+    @Environment(\.brandTheme) private var theme
     let isSelected: Bool
     let reportedProfileIDs: Set<UUID>
     @State private var model: DiscoveryModel
@@ -24,7 +25,7 @@ struct DiscoveryView: View {
                     if feed.state == .ready {
                         discoveryDeck(feed)
                     } else {
-                        Text(statusMessage(feed.state)).foregroundStyle(BrandTheme.secondaryInk)
+                        Text(statusMessage(feed.state)).foregroundStyle(theme.secondaryInk)
                     }
                 }
                 if model.isBusy && model.pendingDecision == nil { ProgressView() }
@@ -39,9 +40,9 @@ struct DiscoveryView: View {
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .refreshable { await model.load() }
-        .foregroundStyle(BrandTheme.ink)
-        .background(BrandTheme.background)
-        .tint(BrandTheme.ink)
+        .foregroundStyle(theme.ink)
+        .brandedBackground()
+        .tint(theme.primary)
         .task(id: isSelected) {
             model.excludeProfiles(reportedProfileIDs)
             if isSelected { await model.load() }
@@ -74,9 +75,9 @@ struct DiscoveryView: View {
         if !feed.visible && feed.state != .restricted {
             Text("Meet local friends.").font(.system(.title, design: .serif))
             Text("Joining shows your profile and photo to others. You can hide it at any time.")
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
             Button("Join discovery") { Task { await model.setVisible(true) } }
-                .buttonStyle(BrandActionButtonStyle()).foregroundStyle(BrandTheme.background)
+                .buttonStyle(BrandActionButtonStyle()).foregroundStyle(theme.background)
         }
     }
 

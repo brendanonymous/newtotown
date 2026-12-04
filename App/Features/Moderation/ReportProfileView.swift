@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct ReportProfileView: View {
+    @Environment(\.brandTheme) private var theme
     let name: String
     let onSubmitted: () -> Void
     @State private var model: ReportProfileModel
@@ -38,7 +39,7 @@ struct ReportProfileView: View {
                             .disabled(model.pending != nil || model.isSending)
                             .accessibilityIdentifier("report.details")
                         Text("\(model.details.unicodeScalars.count)/\(ProfileReport.maximumDetailsLength)")
-                            .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                            .font(.caption).foregroundStyle(theme.secondaryInk)
                     }
                     Section {
                         Text(
@@ -62,7 +63,7 @@ struct ReportProfileView: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+            .brandedBackground().foregroundStyle(theme.ink)
         }
         .interactiveDismissDisabled(model.isSending)
         .onDisappear {

@@ -56,8 +56,12 @@ final class ProfileEditorTests: XCTestCase {
         name.typeText(
             String(repeating: XCUIKeyboardKey.delete.rawValue, count: "Fixture member".count) + "Taylor")
         let save = app.buttons["profile.save"]
-        for _ in 0..<4 {
-            if save.isHittable { break }
+        for _ in 0..<6 {
+            // XCTest can report a button behind the keyboard as hittable.
+            // The longer profile form must scroll it fully above the input area.
+            let keyboard = app.keyboards.firstMatch
+            let visibleBottom = keyboard.exists ? keyboard.frame.minY - 50 : app.frame.maxY
+            if save.isHittable && save.frame.maxY < visibleBottom { break }
             app.swipeUp()
         }
         save.tap()

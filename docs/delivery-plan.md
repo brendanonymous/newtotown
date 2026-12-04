@@ -12,7 +12,7 @@ Each increment gets a separate reviewable PR. The foundation is not the investor
 ## External setup
 
 - GitHub access: configured for branches and PRs; owner reviews merges.
-- Apple: account added to Xcode; paid membership pending. Signing, final bundle ID, and App Store Connect setup remain.
+- Apple: signing and internal TestFlight are configured for the base and test apps. Follow [the release checklist](testflight.md) for each upload.
 - Supabase: project created. Profile/photo/discovery schema, policies, and server functions are deployed. Email-code templates and SMTP work. Apple sign-in remains separate work.
 - Before collecting user data: support contact, privacy policy, community rules, selfie retention policy, and a designated reviewer.
 

@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct ProfileSettingsView: View {
+    @Environment(\.brandTheme) private var theme
     let personalInfoService: (any PersonalInfoService)?
     let contactsService: (any ContactDetailsService)?
     let isSelected: Bool
@@ -48,7 +49,7 @@ struct ProfileSettingsView: View {
                             Label("Personal info", systemImage: "person.text.rectangle")
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption)
-                                .foregroundStyle(BrandTheme.secondaryInk)
+                                .foregroundStyle(theme.secondaryInk)
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -72,7 +73,7 @@ struct ProfileSettingsView: View {
             guard isSelected, !isAccountBusy else { return }
             await discovery?.load()
         }
-        .background(BrandTheme.background)
+        .brandedBackground()
         .task(id: isSelected) {
             if isSelected { await discovery?.load() }
         }
@@ -91,14 +92,14 @@ struct ProfileSettingsView: View {
                     set: { visible in Task { await model.setVisible(visible) } }
                 )
             )
-            .tint(BrandTheme.ink)
+            .tint(theme.primary)
             .disabled(model.isBusy)
             .accessibilityIdentifier("settings.profileVisibility")
             Text("Allow other members to see your profile and photo in Discovery.")
-                .font(.callout).foregroundStyle(BrandTheme.secondaryInk)
+                .font(.callout).foregroundStyle(theme.secondaryInk)
             if !feed.visible {
                 Label("Your profile is hidden", systemImage: "eye.slash")
-                    .foregroundStyle(BrandTheme.secondaryInk)
+                    .foregroundStyle(theme.secondaryInk)
             }
         }
         if model.isBusy { ProgressView() }

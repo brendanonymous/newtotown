@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct InterestEditorView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: InterestsModel
     enum Presentation { case navigation, sheet, onboarding }
     let presentation: Presentation
@@ -30,27 +31,34 @@ struct InterestEditorView: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text(model.kind == .profile ? "Your interests" : "Discovery interests")
                     .font(.system(.largeTitle, design: .serif))
+
                 Text(
                     model.kind == .profile
-                        ? "Choose up to three in each category. These appear on your profile. Every category is optional."
-                        : "Choose up to three in each category. People with any selected interest can appear in Discovery. Leave everything unselected to see everyone."
+                        ? "Choose up to three interests per category to show on your profile."
+                        : "Choose up to three per category to personalize Discovery. Leave all unselected to see everyone."
                 )
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
+
                 if let snapshot = model.snapshot {
                     ForEach(snapshot.categories) { category in
                         InterestCategorySection(category: category, model: model)
                     }
                 }
+
                 if model.isBusy { ProgressView() }
+
                 if let error = model.errorMessage {
                     Text(error).font(.callout).foregroundStyle(.red)
                     if model.snapshot == nil { Button("Try again") { Task { await model.load() } } }
                 }
+
                 Button(submitTitle) { Task { await submit() } }
-                    .buttonStyle(BrandActionButtonStyle()).tint(BrandTheme.ink)
-                    .foregroundStyle(BrandTheme.background)
+                    .buttonStyle(BrandActionButtonStyle()).tint(theme.primary)
+                    .foregroundStyle(theme.background)
                     .disabled(!canSubmit)
                     .accessibilityIdentifier("interests.save")
+                    .frame(maxWidth: .infinity, alignment: .center)
+
                 if presentation == .onboarding {
                     Button("Skip for now", action: onSaved)
                         .disabled(model.isBusy).accessibilityIdentifier("interests.skip")
@@ -58,7 +66,7 @@ struct InterestEditorView: View {
             }
             .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
-        .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+        .brandedBackground().foregroundStyle(theme.ink)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if presentation != .onboarding { BrandNavigationLogo() }
@@ -89,13 +97,13 @@ struct InterestEditorView: View {
 }
 
 private struct InterestCategorySection: View {
+    @Environment(\.brandTheme) private var theme
     let category: InterestCategory
     @Bindable var model: InterestsModel
     @State private var isExpanded = false
 
     private var summary: String {
-        let titles = category.options.filter { model.selected.contains($0.id) }.map(\.title)
-        return titles.isEmpty ? "Choose interests" : titles.joined(separator: ", ")
+        return category.options.filter { model.selected.contains($0.id) }.map(\.title).joined(separator: ", ")
     }
 
     var body: some View {
@@ -106,7 +114,7 @@ private struct InterestCategorySection: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(category.title).font(.headline)
-                        Text(summary).font(.subheadline).foregroundStyle(BrandTheme.secondaryInk)
+                        Text(summary).font(.subheadline).foregroundStyle(theme.secondaryInk)
                     }
                     Spacer(minLength: 8)
                     Text("\(model.count(in: category))/3").font(.caption)
@@ -115,7 +123,7 @@ private struct InterestCategorySection: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .padding(16)
                 .background(
-                    BrandTheme.sage.opacity(0.15),
+                    theme.sage.opacity(0.15),
                     in: RoundedRectangle(cornerRadius: BrandTheme.buttonCornerRadius, style: .continuous)
                 )
                 .contentShape(Rectangle())
@@ -124,6 +132,7 @@ private struct InterestCategorySection: View {
             .accessibilityIdentifier("interests.category.\(category.id)")
             .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             .accessibilityHint("Show or hide selectable interests")
+
             if isExpanded {
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 130), alignment: .leading)],
@@ -144,7 +153,7 @@ private struct InterestCategorySection: View {
                             )
                             .padding(10)
                             .background(
-                                BrandTheme.sage.opacity(
+                                theme.sage.opacity(
                                     model.selected.contains(option.id) ? 0.3 : 0.1),
                                 in: RoundedRectangle(
                                     cornerRadius: BrandTheme.buttonCornerRadius, style: .continuous))

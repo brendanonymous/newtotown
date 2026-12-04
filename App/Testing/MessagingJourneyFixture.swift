@@ -13,6 +13,7 @@
         private let second = JourneyMessagingService(
             owner: JourneyIDs.second, name: "Taylor", marker: "Account B conversation")
 
+        private let plans = JourneyPlansService()
         private let firstContacts = ContactJourneyService()
         private let secondContacts = ContactJourneyService()
         private let firstInterests = InterestJourneyService()
@@ -24,6 +25,12 @@
         @State private var firstImages = JourneyPhoto.store()
         @State private var secondImages = JourneyPhoto.store()
 
+        private var plansFactory: (@Sendable (UUID) -> any PlansService)? {
+            guard ProcessInfo.processInfo.arguments.contains("--ui-test-plans") else { return nil }
+            let service = plans
+            return { _ in service }
+        }
+
         var body: some View {
             AppEntryView(
                 model: account,
@@ -34,6 +41,7 @@
                 discoveryService: JourneyDiscoveryService(
                     messages: account.accountID == JourneyIDs.second ? second : first),
                 makeMessagingService: { id in id == JourneyIDs.second ? second : first },
+                makePlansService: plansFactory,
                 makeDiscoveryPreferencesService: { id in
                     id == JourneyIDs.second ? secondPreferences : firstPreferences
                 },
@@ -43,6 +51,8 @@
                 makeInterestsService: { id in id == JourneyIDs.second ? secondInterests : firstInterests },
                 makeContactsService: { id in id == JourneyIDs.second ? secondContacts : firstContacts }
             )
+            .environment(\.brandTheme, BrandTheme(template: .selected(for:
+                account.signupDetails?.gender)))
             .onChange(of: account.step) { _, step in
                 if step == .profile && ProcessInfo.processInfo.arguments.contains("--ui-test-new-profile") {
                     var draft = ProfileDraft()
@@ -61,11 +71,36 @@
         }
     }
 
+    private actor JourneyPlansService: PlansService {
+        private var own: Plan?
+        func load() -> PlansPage {
+            PlansPage(own: own, plans: ProcessInfo.processInfo.arguments.contains("--ui-test-empty-plans") ? [] : [
+                note(author: JourneyIDs.peer, name: "Alex", body: "Golf tourney this Sat"),
+                note(author: JourneyIDs.second, name: "Jamie", body: "Drinks at the Beverly"),
+                note(author: JourneyIDs.thread, name: "Sam", body: "Wallen concert tonight"),
+                note(author: UUID(uuidString: "00000000-0000-0000-0000-000000000088")!, name: "Expired", body: "Old plan", expired: true)
+            ], ownPhotoURL: JourneyPhoto.avatarURL(for: JourneyIDs.first))
+        }
+        func save(body: String, retryID: UUID) -> PlansPage {
+            own = note(author: JourneyIDs.first, name: "You", body: body)
+            return load()
+        }
+        func remove() -> PlansPage { own = nil; return load() }
+        private func note(author: UUID, name: String, body: String, expired: Bool = false) -> Plan {
+            let formatter = ISO8601DateFormatter()
+            return Plan(authorID: author, firstName: name, body: body,
+                updatedAt: formatter.string(from: .now), expiresAt: formatter.string(from: .now.addingTimeInterval(expired ? -1 : 86400)),
+                photoURL: JourneyPhoto.avatarURL(for: author))
+        }
+    }
+
     @MainActor private enum JourneyPhoto {
         static func store() -> ProfileImageStore {
             let image = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { context in
                 UIColor(red: 0.75, green: 0.78, blue: 0.68, alpha: 1).setFill()
                 context.fill(CGRect(x: 0, y: 0, width: 32, height: 32))
+                UIImage(systemName: "person.fill")?.withTintColor(.white, renderingMode: .alwaysOriginal)
+                    .draw(in: CGRect(x: 6, y: 5, width: 20, height: 27))
             }
             let data = image.jpegData(compressionQuality: 0.8)!
             return ProfileImageStore(loader: AuthorizedPhotoLoader(download: { _ in data }))
@@ -77,7 +112,11 @@
                     of: "profile.jpg", with: "profile-\(slot).jpg"))!
         }
 
-        static var url: URL {
+        nonisolated static func avatarURL(for id: UUID) -> URL {
+            URL(string: url.absoluteString.replacingOccurrences(of: JourneyIDs.peer.uuidString, with: id.uuidString))!
+        }
+
+        nonisolated static var url: URL {
             let expiry = Int(Date().addingTimeInterval(60).timeIntervalSince1970)
             let claims = Data("{\"exp\":\(expiry)}".utf8).base64EncodedString()
                 .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
@@ -124,6 +163,17 @@
     private actor JourneyAccountService: OnboardingService {
         private var owner: UUID? = JourneyIDs.first
         private var savedProfiles: [UUID: Profile] = [:]
+        private var savedDetails: [UUID: SignupDetails] = [:]
+        private var accepted = false
+        func signupDetails(for userID: UUID) -> SignupDetails? {
+            if let saved = savedDetails[userID] { return saved }
+            if ProcessInfo.processInfo.arguments.contains("--ui-test-eligibility") { return nil }
+            return SignupDetails(userID: userID, gender:
+                ProcessInfo.processInfo.arguments.contains("--ui-test-women") ? .female : .male)
+        }
+        func saveSignupDetails(_ details: SignupDetails) {
+            if savedDetails[details.userID] == nil { savedDetails[details.userID] = details }
+        }
         func currentUserID() async throws -> UUID? {
             if ProcessInfo.processInfo.arguments.contains("--ui-test-loading") {
                 try await Task.sleep(for: .seconds(30))
@@ -135,8 +185,10 @@
             owner = JourneyIDs.second
             return JourneyIDs.second
         }
-        func hasAcceptedAgreement(for userID: UUID) -> Bool { true }
-        func acceptAgreement(for userID: UUID) {}
+        func hasAcceptedAgreement(for userID: UUID) -> Bool {
+            accepted || !ProcessInfo.processInfo.arguments.contains("--ui-test-eligibility")
+        }
+        func acceptAgreement(for userID: UUID) { accepted = true }
         func save(_ profile: Profile) { savedProfiles[profile.id] = profile }
         func profile(for userID: UUID) throws -> Profile? {
             if let profile = savedProfiles[userID] { return profile }

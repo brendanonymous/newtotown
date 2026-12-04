@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct ProfileForm: View {
+    @Environment(\.brandTheme) private var theme
     @Binding var draft: ProfileDraft
 
     var body: some View {
@@ -11,21 +12,21 @@ struct ProfileForm: View {
                 .accessibilityIdentifier("profile.firstName")
             field("Job title", placeholder: "e.g. Designer, teacher, retired", text: $draft.jobTitle)
             VStack(alignment: .leading, spacing: 8) {
-                Text("What are you up for?").font(.headline)
+                Text(theme.copy.profilePrompt).font(.headline)
                 TextField(
-                    "e.g. Looking for someone to grab a beer with in Old Town.", text: $draft.goal,
+                    theme.copy.profilePlaceholder, text: $draft.goal,
                     axis: .vertical
                 )
                 .lineLimit(3...6)
                 .textFieldStyle(BrandTextFieldStyle())
-                Text("10–280 characters").font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                Text("10–280 characters").font(.caption).foregroundStyle(theme.secondaryInk)
             }
             DatePicker("Birthday", selection: birthday, in: ...Date.now, displayedComponents: .date)
                 .environment(\.calendar, BirthDate.calendar)
                 .environment(\.timeZone, BirthDate.calendar.timeZone)
             Text("Your birthday stays private.")
                 .font(.footnote)
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
             Label("Scottsdale, Arizona", systemImage: "mappin")
         }
     }

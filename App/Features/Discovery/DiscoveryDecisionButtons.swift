@@ -3,6 +3,7 @@ import SwiftUI
 
 /// A dedicated column beneath the photo; profile text never lays out behind it.
 struct DiscoveryDecisionButtons: View {
+    @Environment(\.brandTheme) private var theme
     let name: String
     var pendingDecision: ConnectionChoice? = nil
     let onDecision: (ConnectionChoice) -> Void
@@ -21,16 +22,16 @@ struct DiscoveryDecisionButtons: View {
             Group {
                 if pendingDecision == choice {
                     ProgressView()
-                        .tint(choice == .connect ? BrandTheme.background : BrandTheme.ink)
+                        .tint(choice == .connect ? theme.background : theme.ink)
                         .accessibilityIdentifier("discovery.\(choice.rawValue).saving")
                 } else {
                     Image(systemName: symbol).font(.title2.weight(.semibold))
                 }
             }
             .frame(width: 64, height: 44)
-            .foregroundStyle(choice == .connect ? BrandTheme.background : BrandTheme.ink)
+            .foregroundStyle(choice == .connect ? theme.background : theme.ink)
             .background(
-                choice == .connect ? BrandTheme.ink : BrandTheme.sage.opacity(0.3),
+                choice == .connect ? theme.primary : theme.sage.opacity(0.3),
                 in: RoundedRectangle(cornerRadius: BrandTheme.buttonCornerRadius, style: .continuous)
             )
         }

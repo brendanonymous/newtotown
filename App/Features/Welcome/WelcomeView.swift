@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct WelcomeView: View {
+    @Environment(\.brandTheme) private var theme
     let onJoin: (() -> Void)?
 
     var body: some View {
@@ -11,13 +12,8 @@ struct WelcomeView: View {
                     .padding(.top, 28)
 
                 VStack(spacing: 20) {
-                    Text("Good company.\nNew beginnings.")
-                        .font(.system(.largeTitle, design: .serif))
-                        .multilineTextAlignment(.center)
-
-                    Text("No awkward swiping. Only quality connections.")
-                        .font(.body)
-                        .foregroundStyle(BrandTheme.secondaryInk)
+                    Text(theme.copy.welcomeTitle)
+                        .font(.system(.title, design: .serif))
                         .multilineTextAlignment(.center)
                 }
 
@@ -26,7 +22,7 @@ struct WelcomeView: View {
                     .tracking(1)
                     .padding(.horizontal, 18)
                     .padding(.vertical, 12)
-                    .background(BrandTheme.sage.opacity(0.22), in: Capsule())
+                    .background(theme.sage.opacity(0.22), in: Capsule())
 
                 VStack(spacing: 16) {
                     Button {
@@ -49,7 +45,7 @@ struct WelcomeView: View {
 
                     Text("Scottsdale, Arizona")
                         .font(.footnote)
-                        .foregroundStyle(BrandTheme.secondaryInk)
+                        .foregroundStyle(theme.secondaryInk)
                 }
                 .padding(.top, 20)
             }
@@ -58,8 +54,8 @@ struct WelcomeView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
-        .foregroundStyle(BrandTheme.ink)
-        .background(BrandTheme.background)
+        .foregroundStyle(theme.ink)
+        .brandedBackground()
     }
 }
 

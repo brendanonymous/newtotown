@@ -186,7 +186,7 @@ final class MessagingJourneyTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(message.waitForExistence(timeout: 10))
         app.tabBars.buttons["Messages"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -206,7 +206,7 @@ final class MessagingJourneyTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No connections yet."].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Message Alex"].exists)
         app.tabBars.buttons["Messages"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Discovery"].tap()
         XCTAssertFalse(app.buttons["Connect with Alex"].exists)
     }
@@ -238,7 +238,7 @@ final class MessagingJourneyTests: XCTestCase {
         app.buttons["report.submit"].tap()
         XCTAssertTrue(app.staticTexts["Report submitted"].waitForExistence(timeout: 10))
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
         XCTAssertFalse(composer.exists)
         XCTAssertFalse(thread.exists)
         app.tabBars.buttons["Connections"].tap()
@@ -310,17 +310,17 @@ final class MessagingJourneyTests: XCTestCase {
     }
 
     @MainActor
-    func testTabTitlesUseTheSameVerticalPosition() {
+    func testTabContentAndBrandingUseConsistentInsets() {
         let app = launchFixture()
         app.tabBars.buttons["Messages"].tap()
-        let messages = app.staticTexts["messages.title"]
+        let messages = app.scrollViews["messages.content"]
         XCTAssertTrue(messages.waitForExistence(timeout: 10))
         let preferredTop = messages.frame.minY
         let preferredLeft = messages.frame.minX
         let logoTop = app.images["NewToTown"].frame.minY
 
         app.tabBars.buttons["Connections"].tap()
-        let connections = app.staticTexts["connections.title"]
+        let connections = app.scrollViews["connections.content"]
         XCTAssertTrue(connections.waitForExistence(timeout: 10))
         XCTAssertEqual(connections.frame.minY, preferredTop, accuracy: 1)
         XCTAssertEqual(connections.frame.minX, preferredLeft, accuracy: 1)

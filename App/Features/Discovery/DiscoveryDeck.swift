@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Owns presentation between acknowledged decisions; networking stays in DiscoveryModel.
 struct DiscoveryDeck: View {
+    @Environment(\.brandTheme) private var theme
     let profile: DiscoveryProfile?
     let pendingDecision: ConnectionChoice?
     let reduceMotion: Bool
@@ -45,7 +46,7 @@ struct DiscoveryDeck: View {
                 VStack(alignment: .leading, spacing: 24) {
                     Text("You’re caught up.").font(.title2)
                     Text("More local friends will appear as people join. Check back soon.")
-                        .foregroundStyle(BrandTheme.secondaryInk)
+                        .foregroundStyle(theme.secondaryInk)
                 }
                 .transition(reduceMotion ? .identity : .opacity)
             }

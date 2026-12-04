@@ -5,6 +5,7 @@ import SwiftUI
 /// Callers provide framed photo content (including any indicators below it)
 /// and an optional dedicated action column.
 struct ProfileCard<Photo: View, Actions: View>: View {
+    @Environment(\.brandTheme) private var theme
     let firstName: String
     var age: Int? = nil
     let jobTitle: String
@@ -17,30 +18,34 @@ struct ProfileCard<Photo: View, Actions: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(firstName).font(.system(.title, design: .serif))
                 if let age {
-                    Text(age, format: .number)
+                    Text("\(firstName), \(age)")
                         .font(.system(.title, design: .serif))
-                        .accessibilityLabel("Age: \(age)")
-                        .accessibilityIdentifier("profile.age")
+                        .accessibilityLabel(firstName)
+                        .accessibilityValue("Age: \(age)")
+                        .accessibilityIdentifier("profile.heading")
+                }
+                else {
+                    Text(firstName).font(.system(.title, design: .serif))
+                        .accessibilityIdentifier("profile.heading")
                 }
             }
             photo()
-            Label(city, systemImage: "mappin").font(.footnote).foregroundStyle(BrandTheme.secondaryInk)
+            Label(city, systemImage: "mappin").font(.footnote).foregroundStyle(theme.secondaryInk)
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 14) {
                     Label {
                         Text(jobTitle).font(.headline)
                     } icon: {
                         Image(systemName: "briefcase").font(.caption)
-                            .foregroundStyle(BrandTheme.secondaryInk)
+                            .foregroundStyle(theme.secondaryInk)
                     }
                     .accessibilityLabel("Occupation: \(jobTitle)")
                     Label {
                         Text(goal)
                     } icon: {
                         Image(systemName: "bubble.left").font(.caption)
-                            .foregroundStyle(BrandTheme.secondaryInk)
+                            .foregroundStyle(theme.secondaryInk)
                     }
                     .accessibilityLabel("About me: \(goal)")
                     if !interests.isEmpty { InterestTags(interests: interests) }

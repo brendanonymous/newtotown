@@ -2,21 +2,22 @@ import XCTest
 
 final class ProfileLayoutTests: XCTestCase {
     @MainActor
-    func testAgeAppearsBesideNameOnOwnerAndDiscoveryCards() {
+    func testNameAndAgeShareHeadingOnOwnerAndDiscoveryCards() {
         let app = launch(["--ui-test-photos", "--ui-test-saved-photo", "--ui-test-discovery-layout", "--ui-test-profile-images"])
         let ownerName = app.staticTexts["Fixture member"]
-        let ownerAge = app.staticTexts["profile.age"]
+        let ownerAge = app.staticTexts["profile.heading"]
         XCTAssertTrue(ownerName.waitForExistence(timeout: 10))
         XCTAssertTrue(ownerAge.exists)
-        XCTAssertGreaterThan(ownerAge.frame.minX, ownerName.frame.maxX)
-        XCTAssertEqual(ownerAge.frame.midY, ownerName.frame.midY, accuracy: 2)
+        XCTAssertEqual(ownerAge.label, "Fixture member")
+        XCTAssertTrue((ownerAge.value as? String)?.hasPrefix("Age: ") == true)
+        XCTAssertLessThanOrEqual(ownerAge.frame.maxY, app.buttons["photos.gallery"].frame.minY)
         app.tabBars.buttons["Discovery"].tap()
         let peerName = app.staticTexts["Alex"]
-        let peerAge = app.staticTexts["profile.age"]
+        let peerAge = app.staticTexts["profile.heading"]
         XCTAssertTrue(peerName.waitForExistence(timeout: 10))
-        XCTAssertEqual(peerAge.label, "Age: 32")
-        XCTAssertGreaterThan(peerAge.frame.minX, peerName.frame.maxX)
-        XCTAssertEqual(peerAge.frame.midY, peerName.frame.midY, accuracy: 2)
+        XCTAssertEqual(peerAge.label, "Alex")
+        XCTAssertEqual(peerAge.value as? String, "Age: 32")
+        XCTAssertLessThanOrEqual(peerAge.frame.maxY, app.buttons["photos.gallery"].frame.minY)
     }
 
     @MainActor

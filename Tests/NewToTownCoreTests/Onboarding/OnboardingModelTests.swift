@@ -7,6 +7,19 @@ import Testing
 private final class TestOnboardingService: OnboardingService {
     enum Failure: Error { case unavailable }
     let id = UUID()
+    var details: SignupDetails?
+    var failDetailsSave = false
+    var detailSaves = 0
+    init() { details = SignupDetails(userID: id, gender: .male) }
+    func signupDetails(for userID: UUID) throws -> SignupDetails? {
+        if failLoad { throw Failure.unavailable }
+        return details
+    }
+    func saveSignupDetails(_ details: SignupDetails) throws {
+        if failDetailsSave { throw Failure.unavailable }
+        if self.details == nil { self.details = details }
+        detailSaves += 1
+    }
     var signedIn = false
     var acceptedAgreement = true
     var failAcceptance = false
@@ -398,4 +411,84 @@ private final class TestOnboardingService: OnboardingService {
     await model.signOut()
     model.finishInterestPrompt()
     #expect(model.step == .signIn && !model.isSignedIn)
+}
+
+@Test @MainActor func signupAnswersPersistBeforeSlidesAndRestoreAcrossLogins() async throws {
+    let service = TestOnboardingService()
+    service.signedIn = true
+    service.acceptedAgreement = false
+    service.details = nil
+    let model = OnboardingModel(service: service)
+    await model.restore()
+    #expect(model.step == .eligibility && model.signupDetails == nil)
+    await model.acceptIntroduction()
+    #expect(service.acceptances == 0)
+    await model.completeEligibility(isAdult: true, gender: .female, city: "Scottsdale")
+    #expect(model.step == .introduction && model.signupDetails?.gender == .female)
+    #expect(service.detailSaves == 1 && service.saves == 0 && service.acceptances == 0)
+    // Even an incomplete signup restores the saved palette before its slides.
+    let resumed = OnboardingModel(service: service)
+    await resumed.restore()
+    #expect(resumed.step == .introduction && resumed.signupDetails?.gender == .female)
+    await resumed.acceptIntroduction()
+    #expect(resumed.step == .profile && resumed.signupDetails?.gender == .female)
+    resumed.draft = validDraft()
+    await resumed.saveProfile()
+    resumed.finishInterestPrompt()
+    var edited = resumed.draft
+    edited.firstName = "Jamie"
+    try await resumed.updateProfile(edited)
+    #expect(resumed.signupDetails?.gender == .female)
+    await resumed.signOut()
+    #expect(resumed.signupDetails == nil)
+    await resumed.requestCode(phone: "4805550142")
+    await resumed.verify(code: "123456")
+    #expect(resumed.step == .saved && resumed.signupDetails?.gender == .female)
+    #expect(service.detailSaves == 1)
+}
+
+@Test @MainActor func eligibilityRejectsUnderageMissingGenderAndOutsidePilotWithoutWriting() async {
+    let service = TestOnboardingService()
+    service.signedIn = true
+    service.details = nil
+    let model = OnboardingModel(service: service)
+    await model.restore()
+    for (adult, gender, city) in [(false, AccountGender?.some(.female), "Scottsdale"),
+                                   (true, nil, "Scottsdale"), (true, .some(.male), "Phoenix")] {
+        await model.completeEligibility(isAdult: adult, gender: gender, city: city)
+        #expect(model.step == .eligibility && model.errorMessage != nil)
+        #expect(model.signupDetails == nil && service.detailSaves == 0)
+    }
+    service.failDetailsSave = true
+    await model.completeEligibility(isAdult: true, gender: .female, city: "Scottsdale")
+    #expect(model.step == .eligibility && model.signupDetails == nil && model.errorMessage != nil)
+    service.failDetailsSave = false
+    await model.completeEligibility(isAdult: true, gender: .male, city: "Scottsdale")
+    #expect(model.signupDetails?.gender == .male)
+}
+
+@Test @MainActor func existingAccountRecordsAnswersOnceWithoutReplayingAcceptedSlides() async throws {
+    let service = TestOnboardingService()
+    service.signedIn = true
+    service.details = nil
+    service.storedProfile = try Profile(id: service.id, draft: validDraft())
+    let model = OnboardingModel(service: service)
+    await model.restore()
+    #expect(model.step == .eligibility)
+    await model.completeEligibility(isAdult: true, gender: .female, city: "Scottsdale")
+    #expect(model.step == .saved && service.saves == 0)
+    await model.completeEligibility(isAdult: true, gender: .male, city: "Scottsdale")
+    #expect(model.signupDetails?.gender == .female && service.detailSaves == 1)
+}
+
+@Test @MainActor func signupRetryUsesFirstSavedAnswersAfterLostResponse() async {
+    let service = TestOnboardingService()
+    service.signedIn = true
+    service.details = nil
+    let model = OnboardingModel(service: service)
+    await model.restore()
+    // Another device completed intake while this one was showing its form.
+    service.details = SignupDetails(userID: service.id, gender: .female)
+    await model.completeEligibility(isAdult: true, gender: .male, city: "Scottsdale")
+    #expect(model.signupDetails?.gender == .female)
 }

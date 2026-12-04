@@ -9,6 +9,8 @@ public final class SupabaseOnboardingService: OnboardingService {
 
     public func currentUserID() async throws -> UUID? {
         do {
+            // Await the SDK's refreshed session. The initial auth event can contain
+            // an expired local session and must not decide account routing.
             return try await client.auth.session.user.id
         } catch AuthError.sessionMissing {
             return nil
@@ -33,6 +35,19 @@ public final class SupabaseOnboardingService: OnboardingService {
             try await client.auth.verifyOTP(email: email, token: code, type: .email)
         }
         return try await client.auth.session.user.id
+    }
+
+    public func signupDetails(for userID: UUID) async throws -> SignupDetails? {
+        let rows: [SignupDetails] = try await client.from("signup_details")
+            .select("user_id,gender,is_adult,city").eq("user_id", value: userID)
+            .limit(1).execute().value
+        return rows.first
+    }
+
+    public func saveSignupDetails(_ details: SignupDetails) async throws {
+        try await client.from("signup_details").upsert(
+            details, onConflict: "user_id", ignoreDuplicates: true
+        ).execute()
     }
 
     public func profile(for userID: UUID) async throws -> Profile? {

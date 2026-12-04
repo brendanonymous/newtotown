@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Mutual connections that have not yet started a conversation.
 struct ConnectionsView: View {
+    @Environment(\.brandTheme) private var theme
     let accountID: UUID
     let messagingService: (any MessagingService)?
     let reportingService: (any ProfileReportingService)?
@@ -34,13 +35,9 @@ struct ConnectionsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
-                Text("Connections").font(.system(.largeTitle, design: .serif))
-                    .accessibilityIdentifier("connections.title")
                 if let feed = model.feed {
                     if feed.matches.isEmpty {
                         Text("No connections yet.").font(.title2)
-                        Text("When you both tap the check, you’ll appear here.")
-                            .foregroundStyle(BrandTheme.secondaryInk)
                     }
                     ForEach(feed.matches) { profile in
                         DiscoveryProfileCard(profile: profile)
@@ -70,7 +67,8 @@ struct ConnectionsView: View {
             .padding(28).frame(maxWidth: 520, alignment: .leading).frame(maxWidth: .infinity)
             .disabled(model.isBusy)
         }
-        .background(BrandTheme.background).foregroundStyle(BrandTheme.ink)
+        .accessibilityIdentifier("connections.content")
+        .brandedBackground().foregroundStyle(theme.ink)
         .scrollBounceBehavior(.always, axes: .vertical)
         .refreshable { await model.load() }
         // Returning from a chat must reconcile sends/blocks, including lost responses.

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Adds a missing sign-in method to the current account after server verification.
 struct ContactDetailsView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: ContactDetailsModel
     let onVerified: () -> Void
     @Environment(EmailVerificationRouter.self) private var emailVerification
@@ -24,7 +25,7 @@ struct ContactDetailsView: View {
                             ? "Open the verification link sent to \(destination.value). You can also enter the code from the email."
                             : "Enter the code sent to \(destination.value)."
                     )
-                    .foregroundStyle(BrandTheme.secondaryInk)
+                    .foregroundStyle(theme.secondaryInk)
                     if model.kind == .email {
                         Button("I’ve verified my email") { Task { await finishEmailVerification() } }
                     }
@@ -39,8 +40,8 @@ struct ContactDetailsView: View {
                             }
                         }
                     }
-                    .buttonStyle(BrandActionButtonStyle()).tint(BrandTheme.ink)
-                    .foregroundStyle(BrandTheme.background)
+                    .buttonStyle(BrandActionButtonStyle()).tint(theme.primary)
+                    .foregroundStyle(theme.background)
                     .accessibilityIdentifier("contact.verify")
                     TimelineView(.periodic(from: .now, by: 1)) { context in
                         let remaining = max(
@@ -60,7 +61,7 @@ struct ContactDetailsView: View {
                             ? "We’ll send a verification link to add this email to your account."
                             : "We’ll send a code to verify this phone number before adding it to your account."
                     )
-                    .foregroundStyle(BrandTheme.secondaryInk)
+                    .foregroundStyle(theme.secondaryInk)
                     TextField(model.kind == .email ? "Email address" : "Phone number", text: $model.input)
                         .keyboardType(model.kind == .email ? .emailAddress : .phonePad)
                         .textContentType(model.kind == .email ? .emailAddress : .telephoneNumber)
@@ -70,8 +71,8 @@ struct ContactDetailsView: View {
                     Button(model.kind == .email ? "Send verification email" : "Send code") {
                         Task { await model.requestCode() }
                     }
-                    .buttonStyle(BrandActionButtonStyle()).tint(BrandTheme.ink)
-                    .foregroundStyle(BrandTheme.background)
+                    .buttonStyle(BrandActionButtonStyle()).tint(theme.primary)
+                    .foregroundStyle(theme.background)
                     .accessibilityIdentifier("contact.send")
                 }
                 if model.isBusy { ProgressView() }
@@ -85,7 +86,7 @@ struct ContactDetailsView: View {
             .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
         .privacySensitive()
-        .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+        .foregroundStyle(theme.ink).brandedBackground()
         .navigationTitle("").navigationBarTitleDisplayMode(.inline)
         .toolbar { BrandNavigationLogo() }.toolbar(.hidden, for: .tabBar)
         .onDisappear {
