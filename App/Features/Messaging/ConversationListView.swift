@@ -32,15 +32,13 @@ struct ConversationListView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let plansService {
-                        PlansView(service: plansService, accountID: accountID, messaging: service,
-                            isSelected: isSelected, reportingService: reportingService,
-                            reportedProfileIDs: reportedProfileIDs, onReportSubmitted: onReportSubmitted)
-                            .id(plansRevision)
-                    }
+                if let plansService {
+                    PlansView(service: plansService, accountID: accountID, messaging: service,
+                        isSelected: isSelected, reportingService: reportingService,
+                        reportedProfileIDs: reportedProfileIDs, onReportSubmitted: onReportSubmitted)
+                        .id(plansRevision)
+                    Divider()
                 }
-                if plansService != nil { Divider() }
                 if model.hasLoaded && model.conversations.isEmpty {
                     Text("No messages yet.")
                         .foregroundStyle(theme.secondaryInk)
@@ -80,6 +78,7 @@ struct ConversationListView: View {
             }
             .padding(28).frame(maxWidth: 520, alignment: .leading).frame(maxWidth: .infinity)
         }
+        .accessibilityIdentifier("messages.content")
         .brandedBackground().foregroundStyle(theme.ink)
         .scrollBounceBehavior(.always, axes: .vertical)
         .refreshable { await model.load(); plansRevision += 1 }

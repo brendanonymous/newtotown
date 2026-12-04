@@ -1,7 +1,7 @@
 import XCTest
 
 final class PlansJourneyTests: XCTestCase {
-    @MainActor func testEmptyMessagesKeepsPlanAvatarCloseToTitle() {
+    @MainActor func testEmptyMessagesKeepsPlanAvatarCompactAndAligned() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-messaging", "--ui-test-plans", "--ui-test-women",
             "--ui-test-profile-images", "--ui-test-empty-chat", "--ui-test-empty-plans"]
@@ -15,9 +15,10 @@ final class PlansJourneyTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Plans"].exists)
         XCTAssertFalse(app.staticTexts["Start with hello."].exists)
         XCTAssertFalse(app.staticTexts["Open a mutual connection in Connections to start a conversation."].exists)
-        let title = app.staticTexts["messages.title"]
-        XCTAssertLessThan(edit.frame.maxY - title.frame.maxY, 150)
-        XCTAssertEqual(empty.frame.minX, title.frame.minX, accuracy: 1)
+        let content = app.scrollViews["messages.content"]
+        XCTAssertTrue(content.waitForExistence(timeout: 5))
+        XCTAssertLessThan(edit.frame.maxY - content.frame.minY, 180)
+        XCTAssertEqual(empty.frame.minX - content.frame.minX, 28, accuracy: 1)
         attach(app, name: "Compact Plans and empty messages")
     }
 

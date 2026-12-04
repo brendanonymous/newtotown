@@ -310,17 +310,17 @@ final class MessagingJourneyTests: XCTestCase {
     }
 
     @MainActor
-    func testTabTitlesUseTheSameVerticalPosition() {
+    func testTabContentAndBrandingUseConsistentInsets() {
         let app = launchFixture()
         app.tabBars.buttons["Messages"].tap()
-        let messages = app.staticTexts["messages.title"]
+        let messages = app.scrollViews["messages.content"]
         XCTAssertTrue(messages.waitForExistence(timeout: 10))
         let preferredTop = messages.frame.minY
         let preferredLeft = messages.frame.minX
         let logoTop = app.images["NewToTown"].frame.minY
 
         app.tabBars.buttons["Connections"].tap()
-        let connections = app.staticTexts["connections.title"]
+        let connections = app.scrollViews["connections.content"]
         XCTAssertTrue(connections.waitForExistence(timeout: 10))
         XCTAssertEqual(connections.frame.minY, preferredTop, accuracy: 1)
         XCTAssertEqual(connections.frame.minX, preferredLeft, accuracy: 1)

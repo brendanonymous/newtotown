@@ -67,6 +67,7 @@ struct ConnectionsView: View {
             .padding(28).frame(maxWidth: 520, alignment: .leading).frame(maxWidth: .infinity)
             .disabled(model.isBusy)
         }
+        .accessibilityIdentifier("connections.content")
         .brandedBackground().foregroundStyle(theme.ink)
         .scrollBounceBehavior(.always, axes: .vertical)
         .refreshable { await model.load() }
