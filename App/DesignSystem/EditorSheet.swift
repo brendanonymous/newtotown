@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A modal entry point. Pushed sections reuse this stack through EditorPage.
 struct EditorSheet<Content: View>: View {
+    @Environment(\.brandTheme) private var theme
     var isBusy = false
     var hasUnsavedChanges = false
     var closeIdentifier = "editor.close"
@@ -15,6 +16,6 @@ struct EditorSheet<Content: View>: View {
                         action: .close, isBusy: isBusy, hasUnsavedChanges: hasUnsavedChanges,
                         identifier: closeIdentifier))
         }
-        .tint(BrandTheme.ink)
+        .tint(theme.primary)
     }
 }

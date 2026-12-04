@@ -4,6 +4,7 @@ import SwiftUI
 /// editors replace on tap and browse by swiping. Neither resizes the frame
 /// or extends the photos' authorization.
 struct ProfilePhotoGallery<Photo: View>: View {
+    @Environment(\.brandTheme) private var theme
     let count: Int
     var selection: Binding<Int>? = nil
     var onReplace: ((Int) -> Void)? = nil
@@ -74,9 +75,9 @@ struct ProfilePhotoGallery<Photo: View>: View {
                                 } label: {
                                     Image(systemName: "xmark")
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(BrandTheme.ink)
+                                        .foregroundStyle(theme.ink)
                                         .frame(width: 26, height: 26)
-                                        .background(BrandTheme.background.opacity(0.94), in: Circle())
+                                        .background(theme.background.opacity(0.94), in: Circle())
                                         .frame(width: 44, height: 44)
                                         .contentShape(Rectangle())
                                 }
@@ -91,7 +92,7 @@ struct ProfilePhotoGallery<Photo: View>: View {
                 HStack(spacing: 4) {
                     ForEach(0..<count, id: \.self) { dot in
                         Circle()
-                            .fill(dot == current ? BrandTheme.ink : BrandTheme.ink.opacity(0.22))
+                            .fill(dot == current ? theme.ink : theme.ink.opacity(0.22))
                             .frame(width: 4, height: 4)
                     }
                 }

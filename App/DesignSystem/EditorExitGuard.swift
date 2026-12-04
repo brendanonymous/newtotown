@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Back pops a pushed editor; Close dismisses a sheet. Both protect pending work.
 struct EditorExitGuard: ViewModifier {
+    @Environment(\.brandTheme) private var theme
     enum Action { case back, close }
     let action: Action
     let isBusy: Bool
@@ -43,6 +44,6 @@ struct EditorExitGuard: ViewModifier {
             } message: {
                 Text("Your changes won’t be saved.")
             }
-            .tint(BrandTheme.ink)
+            .tint(theme.primary)
     }
 }

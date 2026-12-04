@@ -1,0 +1,60 @@
+{
+  "id": "men",
+  "name": "Forest & Sage",
+  "colors": {
+    "background": [
+      "FBF8F4",
+      "1B251E"
+    ],
+    "inputSurface": [
+      "FFFFFF",
+      "293B30"
+    ],
+    "accent": [
+      "B5BEA6",
+      "B5BEA6"
+    ],
+    "text": [
+      "293B30",
+      "FBF8F4"
+    ],
+    "secondaryText": [
+      "596653",
+      "BEC5AC"
+    ],
+    "primary": [
+      "293B30",
+      "BEC5AC"
+    ]
+  },
+  "watermark": {
+    "enabled": false,
+    "opacity": 0.12
+  },
+  "copy": {
+    "welcomeTitle": "Find Your People.",
+    "profilePrompt": "What are you up for?",
+    "profilePlaceholder": "e.g. Looking for someone to grab a beer with in Old Town.",
+    "plansTitle": "Plans",
+    "plansPrompt": "What’s the plan?",
+    "plansPlaceholder": "Golf tourney this Sat",
+    "plansAudience": "Your connections can see this for 24 hours.",
+    "slides": [
+      {
+        "symbol": "person.2",
+        "title": "Friends. Simply.",
+        "message": "NewToTown is for platonic friendship.\nNo dating or sexual solicitation."
+      },
+      {
+        "symbol": "hand.raised",
+        "title": "Keep it respectful.",
+        "message": "Good friendships start with kindness. Treat others with respect, and report behavior that crosses the line."
+      },
+      {
+        "symbol": "lock",
+        "title": "Your profile on your terms.",
+        "message": "When you join Discovery, others can see your name, job, bio, interests, and photos. You’re always in control. Remove photos or hide your profile whenever you want."
+      }
+    ]
+  }
+}

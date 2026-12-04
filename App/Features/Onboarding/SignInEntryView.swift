@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Phone is the signup path. Existing email members can still reach the same account.
 struct SignInEntryView: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var model: OnboardingModel
     @State private var usesEmail = false
     @State private var phone = ""
@@ -16,7 +17,7 @@ struct SignInEntryView: View {
                     ? "Sign in to your existing email account."
                     : "We'll text you a code to sign in or create an account."
             )
-            .foregroundStyle(BrandTheme.secondaryInk)
+            .foregroundStyle(theme.secondaryInk)
             if usesEmail {
                 TextField("Email address", text: $email)
                     .keyboardType(.emailAddress).textContentType(.emailAddress)
@@ -28,7 +29,7 @@ struct SignInEntryView: View {
                     .textFieldStyle(BrandTextFieldStyle()).accessibilityIdentifier("signup.phone")
 
                 Text("Message and data rates may apply.")
-                    .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                    .font(.caption).foregroundStyle(theme.secondaryInk)
             }
             Button {
                 Task {
@@ -54,7 +55,7 @@ struct SignInEntryView: View {
                 Text(
                     "Use email to keep your existing profile. Signing up with an unlinked phone number creates a separate account."
                 )
-                .font(.caption).foregroundStyle(BrandTheme.secondaryInk)
+                .font(.caption).foregroundStyle(theme.secondaryInk)
             }
         }
         .disabled(model.isBusy)

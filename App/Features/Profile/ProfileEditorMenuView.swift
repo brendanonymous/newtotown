@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The editor stays in one sheet; its sections use the sheet's navigation stack.
 struct ProfileEditorMenuView: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var account: OnboardingModel
     let photoService: (any PhotoService)?
     let interestsService: (any InterestsService)?
@@ -21,7 +22,9 @@ struct ProfileEditorMenuView: View {
                             row("Photos", symbol: "photo.on.rectangle", section: .photos)
                             Divider()
                         }
+
                         row("About Me", symbol: "person.text.rectangle", section: .aboutMe)
+
                         if interestsService != nil {
                             Divider()
                             row("Interests", symbol: "list.bullet", section: .interests)
@@ -30,7 +33,7 @@ struct ProfileEditorMenuView: View {
                 }
                 .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
             }
-            .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+            .foregroundStyle(theme.ink).brandedBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { BrandNavigationLogo() }
             .navigationDestination(for: Section.self) { destination($0) }
@@ -59,7 +62,7 @@ struct ProfileEditorMenuView: View {
                 Label(title, systemImage: symbol)
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption)
-                    .foregroundStyle(BrandTheme.secondaryInk)
+                    .foregroundStyle(theme.secondaryInk)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .padding(.vertical, 12).contentShape(Rectangle())

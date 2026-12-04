@@ -7,6 +7,7 @@
     /// Offline, manually completed decisions prove that a tap never advances
     /// before acknowledgement. Counters detect redundant or excessive preloads.
     struct DiscoveryTransitionJourneyFixture: View {
+    @Environment(\.brandTheme) private var theme
         @State private var service = TransitionDiscoveryService()
         @State private var probe: TransitionPhotoProbe
         @State private var images: ProfileImageStore
@@ -34,7 +35,7 @@
                                 Button("Finish decision") { service.finish() }
                             }
                         }
-                        .font(.caption).padding(8).background(BrandTheme.background)
+                        .font(.caption).padding(8).brandedBackground()
                     }
             }
             .environment(\.profileImages, images)

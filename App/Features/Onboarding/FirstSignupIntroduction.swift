@@ -1,17 +1,15 @@
+import NewToTownCore
 import SwiftUI
 
 /// Appears only until the authenticated account has a recorded acceptance.
 struct FirstSignupIntroduction: View {
+    @Environment(\.brandTheme) private var theme
     let isBusy: Bool
     let accept: @MainActor () async -> Void
     @State private var page = 0
     @ScaledMetric(relativeTo: .body) private var slideHeight: CGFloat = 340
 
-    private let slides: [(symbol: String, title: String, message: String)] = [
-        ("person.2", "Friends. Simply.", "NewToTown is for platonic friendship.\nNo dating or sexual solicitation."),
-        ("hand.raised", "Keep it respectful.", "Good friendships start with kindness. \nTreat others with respect, and report behavior that crosses the line."),
-        ("lock", "Your profile on your terms.", "When you join Discovery, others can see your name, job, bio, interests, and photos. \nYou're always in control. Remove photos or hide your profile whenever you want.")
-    ]
+    private var slides: [NewToTownCore.BrandTemplate.Slide] { theme.copy.slides }
 
     var body: some View {
         VStack(spacing: 24) {
@@ -24,7 +22,7 @@ struct FirstSignupIntroduction: View {
                         Text(slides[index].title)
                             .font(.system(.largeTitle, design: .serif))
                         Text(slides[index].message)
-                            .foregroundStyle(BrandTheme.secondaryInk)
+                            .foregroundStyle(theme.secondaryInk)
                     }
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 8)
@@ -36,7 +34,7 @@ struct FirstSignupIntroduction: View {
             .disabled(isBusy)
             HStack(spacing: 8) {
                 ForEach(slides.indices, id: \.self) { index in
-                    Circle().fill(index == page ? BrandTheme.ink : BrandTheme.sage)
+                    Circle().fill(index == page ? theme.primary : theme.sage)
                         .frame(width: 6, height: 6)
                 }
             }
@@ -47,11 +45,11 @@ struct FirstSignupIntroduction: View {
                 Button("I agree") { Task { await accept() } }
                     .accessibilityIdentifier("signup.acceptAgreement")
                     .buttonStyle(BrandActionButtonStyle())
-                    .foregroundStyle(BrandTheme.background)
+                    .foregroundStyle(theme.background)
             } else {
                 Button("Continue") { withAnimation { page += 1 } }
                     .buttonStyle(BrandActionButtonStyle())
-                    .foregroundStyle(BrandTheme.background)
+                    .foregroundStyle(theme.background)
             }
         }
         .frame(maxWidth: .infinity)

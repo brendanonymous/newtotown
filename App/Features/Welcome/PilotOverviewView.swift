@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct PilotOverviewView: View {
+    @Environment(\.brandTheme) private var theme
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
@@ -10,7 +11,7 @@ struct PilotOverviewView: View {
                 Text(
                     "We’re building a place for men in Scottsdale to find platonic friendship, one real-world plan at a time."
                 )
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
 
                 detail(
                     "Show up as yourself", symbol: "person.crop.rectangle",
@@ -32,8 +33,8 @@ struct PilotOverviewView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
-        .foregroundStyle(BrandTheme.ink)
-        .background(BrandTheme.background)
+        .foregroundStyle(theme.ink)
+        .brandedBackground()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { BrandNavigationLogo() }
@@ -44,7 +45,7 @@ struct PilotOverviewView: View {
             Label(title, systemImage: symbol)
                 .font(.headline)
             Text(description)
-                .foregroundStyle(BrandTheme.secondaryInk)
+                .foregroundStyle(theme.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

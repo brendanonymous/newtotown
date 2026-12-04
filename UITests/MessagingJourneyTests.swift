@@ -186,7 +186,7 @@ final class MessagingJourneyTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(message.waitForExistence(timeout: 10))
         app.tabBars.buttons["Messages"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -206,7 +206,7 @@ final class MessagingJourneyTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["No connections yet."].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Message Alex"].exists)
         app.tabBars.buttons["Messages"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
         app.tabBars.buttons["Discovery"].tap()
         XCTAssertFalse(app.buttons["Connect with Alex"].exists)
     }
@@ -238,7 +238,7 @@ final class MessagingJourneyTests: XCTestCase {
         app.buttons["report.submit"].tap()
         XCTAssertTrue(app.staticTexts["Report submitted"].waitForExistence(timeout: 10))
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Start with hello."].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["messages.empty"].waitForExistence(timeout: 10))
         XCTAssertFalse(composer.exists)
         XCTAssertFalse(thread.exists)
         app.tabBars.buttons["Connections"].tap()

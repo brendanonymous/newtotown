@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct PersonalInfoView: View {
+    @Environment(\.brandTheme) private var theme
     let contactsService: (any ContactDetailsService)?
     @State private var model: PersonalInfoModel
     @Environment(EmailVerificationRouter.self) private var emailVerification
@@ -16,7 +17,7 @@ struct PersonalInfoView: View {
             VStack(alignment: .leading, spacing: 24) {
                 Text("Personal info").font(.system(.largeTitle, design: .serif))
                 Text("Your contact details are private and aren’t shown in discovery.")
-                    .foregroundStyle(BrandTheme.secondaryInk)
+                    .foregroundStyle(theme.secondaryInk)
                 if let info = model.info {
                     detail("Email", symbol: "envelope", value: info.email, identifier: "account.email")
                     if info.email == nil { addContact(.email) }
@@ -34,8 +35,8 @@ struct PersonalInfoView: View {
         }
         .scrollBounceBehavior(.always, axes: .vertical)
         .refreshable { await model.load() }
-        .foregroundStyle(BrandTheme.ink)
-        .background(BrandTheme.background)
+        .foregroundStyle(theme.ink)
+        .brandedBackground()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { BrandNavigationLogo() }
@@ -64,7 +65,7 @@ struct PersonalInfoView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label(title, systemImage: symbol).font(.headline)
             Text(value ?? "Not provided")
-                .foregroundStyle(value == nil ? BrandTheme.secondaryInk : BrandTheme.ink)
+                .foregroundStyle(value == nil ? theme.secondaryInk : theme.ink)
                 .textSelection(.enabled)
                 .accessibilityIdentifier(identifier)
                 .privacySensitive()

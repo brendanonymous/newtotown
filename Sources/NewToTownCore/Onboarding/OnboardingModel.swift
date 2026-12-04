@@ -5,7 +5,7 @@ import Observation
 @Observable
 public final class OnboardingModel {
     public enum Step: Equatable {
-        case loading, signIn, code, introduction, profile, interests, saved, restoreFailed
+        case loading, signIn, code, eligibility, introduction, profile, interests, saved, restoreFailed
     }
 
     public private(set) var step: Step = .loading
@@ -14,6 +14,7 @@ public final class OnboardingModel {
     public private(set) var signInIdentifier: SignInIdentifier?
     public private(set) var resendAvailableAt = Date.distantPast
     public var draft = ProfileDraft()
+    public private(set) var signupDetails: SignupDetails?
 
     private let service: any OnboardingService
     private var userID: UUID?
@@ -141,6 +142,33 @@ public final class OnboardingModel {
         step = .saved
     }
 
+    /// Eligibility is recorded before introduction slides and independently of the profile.
+    public func completeEligibility(isAdult: Bool, gender: AccountGender?, city: String) async {
+        guard !isBusy, step == .eligibility, let userID else { return }
+        guard isAdult else {
+            errorMessage = "You must be 18 or older to join newtotown."
+            return
+        }
+        guard let gender else {
+            errorMessage = "Please select male or female."
+            return
+        }
+        guard city == SignupDetails.pilotCity else {
+            errorMessage = "We’re only welcoming members in Scottsdale right now."
+            return
+        }
+        isBusy = true
+        errorMessage = nil
+        defer { isBusy = false }
+        do {
+            try await service.saveSignupDetails(SignupDetails(userID: userID, gender: gender))
+            // Read the authoritative first write, including after a lost-response retry.
+            try await loadProfile(for: userID)
+        } catch {
+            errorMessage = "We couldn’t save your signup details. Please try again."
+        }
+    }
+
     public func acceptIntroduction() async {
         guard !isBusy, step == .introduction, let userID else { return }
         isBusy = true
@@ -201,6 +229,7 @@ public final class OnboardingModel {
     private func clearAccount() {
         userID = nil
         hasAcceptedAgreement = false
+        signupDetails = nil
         draft = ProfileDraft()
         signInIdentifier = nil
         resendAvailableAt = .distantPast
@@ -208,6 +237,11 @@ public final class OnboardingModel {
     }
 
     private func loadProfile(for id: UUID) async throws {
+        signupDetails = try await service.signupDetails(for: id)
+        guard signupDetails != nil else {
+            step = .eligibility
+            return
+        }
         hasAcceptedAgreement = try await service.hasAcceptedAgreement(for: id)
         guard hasAcceptedAgreement else {
             step = .introduction

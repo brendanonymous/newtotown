@@ -11,6 +11,7 @@ struct NewToTownApp: App {
     private let discoveryService: (any DiscoveryService)?
 
     private let makeDiscoveryPreferencesService: (@Sendable (UUID) -> any DiscoveryPreferencesService)?
+    private let makePlansService: (@Sendable (UUID) -> any PlansService)?
     private let makeMessagingService: (@Sendable (UUID) -> any MessagingService)?
 
     private let makeContactsService: (@Sendable (UUID) -> any ContactDetailsService)?
@@ -50,6 +51,7 @@ struct NewToTownApp: App {
                 @Sendable (accountID: UUID) -> any DiscoveryPreferencesService in
                 shared.discoveryPreferences(for: accountID)
             }
+            makePlansService = { shared.plans(for: $0) }
             makeMessagingService = { @Sendable (accountID: UUID) -> any MessagingService in
                 shared.messaging(for: accountID)
             }
@@ -58,9 +60,14 @@ struct NewToTownApp: App {
             makeContactsService = nil
             makeInterestsService = nil
             makeReportingService = nil
+            makePlansService = nil
             makeMessagingService = nil
             makeDiscoveryPreferencesService = nil
         }
+    }
+
+    private var activeTheme: BrandTheme {
+        BrandTheme(template: .selected(for: onboardingModel?.signupDetails?.gender))
     }
 
     var body: some Scene {
@@ -81,7 +88,8 @@ struct NewToTownApp: App {
                     productionContent
                 #endif
             }
-            .tint(BrandTheme.ink)
+            .tint(activeTheme.primary)
+            .environment(\.brandTheme, activeTheme)
             .environment(emailVerification)
             .onOpenURL { url in
                 emailVerification.receive(url, scheme: Bundle.main.bundleIdentifier ?? "com.newtotown.ios")
@@ -104,6 +112,7 @@ struct NewToTownApp: App {
                 model: onboardingModel, personalInfoService: personalInfoService,
                 photoService: nil, discoveryService: discoveryService,
                 makeMessagingService: makeMessagingService,
+                makePlansService: makePlansService,
                 makeDiscoveryPreferencesService: makeDiscoveryPreferencesService,
                 makeReportingService: makeReportingService, makeInterestsService: makeInterestsService,
                 makeContactsService: makeContactsService, makePhotoService: makePhotoService)

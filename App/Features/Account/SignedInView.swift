@@ -3,12 +3,14 @@ import SwiftUI
 
 /// The signed-in shell owns tabs and navigation; onboarding owns signup/profile editing.
 struct SignedInView: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var account: OnboardingModel
     let accountID: UUID
     let personalInfoService: (any PersonalInfoService)?
     let photoService: (any PhotoService)?
     let discoveryService: (any DiscoveryService)?
     let messagingService: (any MessagingService)?
+    var plansService: (any PlansService)? = nil
     let preferencesService: (any DiscoveryPreferencesService)?
     let reportingService: (any ProfileReportingService)?
     var interestsService: (any InterestsService)? = nil
@@ -56,7 +58,7 @@ struct SignedInView: View {
             if let messagingService {
                 NavigationStack {
                     ConversationListView(
-                        accountID: accountID, service: messagingService, isSelected: selectedTab == .messages,
+                        accountID: accountID, service: messagingService, plansService: plansService, isSelected: selectedTab == .messages,
                         reportingService: reportingService, reportedProfileIDs: reportedProfileIDs,
                         onReportSubmitted: { reportedProfileIDs.insert($0) }
                     )
@@ -108,11 +110,11 @@ struct SignedInView: View {
             }
             .tabItem { Label("Profile", systemImage: "person.crop.circle") }.tag(Tab.profile)
         }
-        .tint(BrandTheme.ink)
+        .tint(theme.primary)
         .environment(\.profileImages, activeProfileImages)
         .onChange(of: reportedProfileIDs) { _, ids in activeProfileImages.exclude(ids) }
         .onDisappear { activeProfileImages.clear() }
-        .foregroundStyle(BrandTheme.ink)
+        .foregroundStyle(theme.ink)
         .alert("Delete your account?", isPresented: $confirmsDeletion) {
             Button("Cancel", role: .cancel) {}
             Button("Delete account", role: .destructive) { Task { await account.deleteAccount() } }

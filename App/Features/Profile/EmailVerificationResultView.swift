@@ -15,6 +15,7 @@ import SwiftUI
 }
 
 struct EmailVerificationResultView: View {
+    @Environment(\.brandTheme) private var theme
     let callback: EmailVerificationCallback
     let accountID: UUID?
     let isRestoring: Bool
@@ -42,7 +43,7 @@ struct EmailVerificationResultView: View {
                 }
             }
             .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+            .foregroundStyle(theme.ink).brandedBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close") { dismiss() }

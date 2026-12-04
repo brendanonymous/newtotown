@@ -4,6 +4,7 @@ import PhotosUI
 import SwiftUI
 
 struct PhotoSubmissionView: View {
+    @Environment(\.brandTheme) private var theme
     @State private var model: PhotoSubmissionModel
     private let presentation: EditorPresentation
     private let onPhotosSaved: @MainActor ([Data]) async -> Void
@@ -36,12 +37,12 @@ struct PhotoSubmissionView: View {
                     Text("Show up as yourself.").font(.system(.largeTitle, design: .serif))
                     Text(
                         "Add your photos below. Tap a photo to replace it."
-                    ).foregroundStyle(BrandTheme.secondaryInk)
+                    ).foregroundStyle(theme.secondaryInk)
 
                     if reviewRequired && model.isLoaded {
                         Text(
                             "Add your photos and take a private selfie for photo review. Your selfie never appears on your profile."
-                        ).foregroundStyle(BrandTheme.secondaryInk)
+                        ).foregroundStyle(theme.secondaryInk)
                     }
 
                     if model.isLoaded {
@@ -61,7 +62,7 @@ struct PhotoSubmissionView: View {
                 }
                 .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
             }
-            .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+            .foregroundStyle(theme.ink).brandedBackground()
             .navigationTitle("").navigationBarTitleDisplayMode(.inline)
             .toolbar { BrandNavigationLogo() }
             .task { await model.load() }
@@ -84,7 +85,7 @@ struct PhotoSubmissionView: View {
                 }.ignoresSafeArea()
             }
         }
-        .tint(BrandTheme.ink)
+        .tint(theme.primary)
     }
 
     @ViewBuilder private var profilePhotos: some View {
@@ -130,7 +131,7 @@ struct PhotoSubmissionView: View {
             Button("Take selfie", systemImage: "camera") { Task { await startCamera() } }
                 .buttonStyle(BrandActionButtonStyle(tone: .secondary)).disabled(isBusy)
             Text("Face the camera in good light. Your selfie won’t appear on your profile.")
-                .font(.footnote).foregroundStyle(BrandTheme.secondaryInk)
+                .font(.footnote).foregroundStyle(theme.secondaryInk)
         }
     }
 

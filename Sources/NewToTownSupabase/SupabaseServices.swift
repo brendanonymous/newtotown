@@ -14,6 +14,10 @@ public struct SupabaseServices: Sendable {
         SupabasePhotoService(client: client, accountID: accountID)
     }
 
+    public func plans(for accountID: UUID) -> SupabasePlansService {
+        SupabasePlansService(client: client, accountID: accountID, configuration: configuration)
+    }
+
     public func messaging(for accountID: UUID) -> SupabaseMessagingService {
         SupabaseMessagingService(client: client, accountID: accountID, configuration: configuration)
     }
@@ -40,7 +44,8 @@ public struct SupabaseServices: Sendable {
     public init(configuration: SupabaseConfiguration) {
         self.configuration = configuration
         let client = SupabaseClient(
-            supabaseURL: configuration.projectURL, supabaseKey: configuration.publishableKey)
+            supabaseURL: configuration.projectURL, supabaseKey: configuration.publishableKey,
+            options: SupabaseClientOptions(auth: .init(emitLocalSessionAsInitialSession: true)))
         self.client = client
         personalInfo = SupabasePersonalInfoService(client: client)
         onboarding = SupabaseOnboardingService(client: client)

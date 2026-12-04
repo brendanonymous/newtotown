@@ -14,3 +14,6 @@ verify_jwt = true
 
 [functions.interests]
 verify_jwt = true
+
+[functions.invite-notes]
+verify_jwt = true

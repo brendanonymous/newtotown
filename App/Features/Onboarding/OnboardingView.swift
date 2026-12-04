@@ -2,6 +2,7 @@ import NewToTownCore
 import SwiftUI
 
 struct OnboardingView: View {
+    @Environment(\.brandTheme) private var theme
     let model: OnboardingModel?
     var interestsService: (any InterestsService)? = nil
     let close: () -> Void
@@ -20,11 +21,12 @@ struct OnboardingView: View {
                     description: Text("Please try again later. You can still explore the welcome screen."))
             }
         }
-        .tint(BrandTheme.ink)
+        .tint(theme.primary)
     }
 }
 
 private struct OnboardingContent: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var model: OnboardingModel
     let interestsService: (any InterestsService)?
     let close: () -> Void
@@ -52,8 +54,8 @@ private struct OnboardingContent: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .foregroundStyle(BrandTheme.ink)
-        .background(BrandTheme.background)
+        .foregroundStyle(theme.ink)
+        .brandedBackground()
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -116,6 +118,9 @@ private struct OnboardingContent: View {
                         model.restartSignIn()
                     }
                     .disabled(model.isBusy)
+                case .eligibility:
+                    SignupEligibilityView(model: model)
+                    accountActions
                 case .introduction:
                     FirstSignupIntroduction(isBusy: model.isBusy) {
                         await model.acceptIntroduction()
@@ -173,7 +178,7 @@ private struct OnboardingContent: View {
     private func title(_ title: String, subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.system(.largeTitle, design: .serif))
-            Text(subtitle).foregroundStyle(BrandTheme.secondaryInk)
+            Text(subtitle).foregroundStyle(theme.secondaryInk)
         }
     }
 

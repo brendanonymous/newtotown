@@ -8,6 +8,7 @@ struct AppEntryView: View {
     let photoService: (any PhotoService)?
     let discoveryService: (any DiscoveryService)?
     let makeMessagingService: (@Sendable (UUID) -> any MessagingService)?
+    var makePlansService: (@Sendable (UUID) -> any PlansService)? = nil
     var makeDiscoveryPreferencesService: (@Sendable (UUID) -> any DiscoveryPreferencesService)? = nil
     var makeReportingService: (@Sendable (UUID) -> any ProfileReportingService)? = nil
     var makeInterestsService: (@Sendable (UUID) -> any InterestsService)? = nil
@@ -23,6 +24,7 @@ struct AppEntryView: View {
                     photoService: makePhotoService?(accountID) ?? photoService,
                     discoveryService: discoveryService,
                     messagingService: makeMessagingService?(accountID),
+                    plansService: makePlansService?(accountID),
                     preferencesService: makeDiscoveryPreferencesService?(accountID),
                     reportingService: makeReportingService?(accountID),
                     interestsService: makeInterestsService?(accountID),
@@ -49,7 +51,7 @@ struct AppEntryView: View {
             }
         }
         .onChange(of: model.step) { old, new in
-            if new == .signIn && [.saved, .profile, .interests, .introduction, .restoreFailed].contains(old) {
+            if new == .signIn && [.saved, .profile, .interests, .eligibility, .introduction, .restoreFailed].contains(old) {
                 showsSignup = false
             }
         }

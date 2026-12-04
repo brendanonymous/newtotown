@@ -13,6 +13,7 @@ extension EnvironmentValues {
 
 /// Shared avatar/card loader; the surrounding view supplies the photo shape and shadow.
 struct RemoteProfilePhoto: View {
+    @Environment(\.brandTheme) private var theme
     let url: URL
     var isAvatar = false
     @Environment(\.profileImages) private var images
@@ -32,7 +33,7 @@ struct RemoteProfilePhoto: View {
                     Image(uiImage: image).resizable().scaledToFill()
                         .accessibilityLabel("Profile photo").accessibilityIdentifier("photo.loaded")
                 } else if isAvatar {
-                    Image(systemName: "person.crop.square").foregroundStyle(BrandTheme.secondaryInk)
+                    Image(systemName: "person.crop.square").foregroundStyle(theme.secondaryInk)
                 } else if failed {
                     Label("Photo unavailable. Pull down to try again.", systemImage: "photo")
                         .font(.callout).padding()

@@ -4,6 +4,7 @@ import UIKit
 
 /// Own-profile presentation; the signed-in shell owns navigation and account actions.
 struct ProfileHomeView: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var model: OnboardingModel
     let photoService: (any PhotoService)?
     let isSelected: Bool
@@ -105,7 +106,8 @@ struct ProfileHomeView: View {
                     firstName: model.draft.firstName,
                     age: BirthDate.age(for: model.draft.dateOfBirth),
                     jobTitle: model.draft.jobTitle,
-                    goal: model.draft.goal, city: "Scottsdale",
+                    goal: model.draft.goal,
+                    city: "Scottsdale",
                     interests: interests?.snapshot?.profileInterests ?? []
                 ) {
                     if !profilePhotos.isEmpty {
@@ -119,7 +121,7 @@ struct ProfileHomeView: View {
                                     showsPhotos = true
                                 } label: {
                                     Label("Add a photo", systemImage: "person.crop.rectangle")
-                                        .foregroundStyle(BrandTheme.secondaryInk)
+                                        .foregroundStyle(theme.secondaryInk)
                                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                                         .contentShape(Rectangle())
                                 }
@@ -144,6 +146,6 @@ struct ProfileHomeView: View {
             .padding(28).frame(maxWidth: 520, alignment: .leading).frame(maxWidth: .infinity)
             .disabled(model.isBusy)
         }
-        .background(BrandTheme.background)
+        .brandedBackground()
     }
 }

@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Keep unsaved fields local so going back leaves the saved profile intact.
 struct ProfileEditorView: View {
+    @Environment(\.brandTheme) private var theme
     @Bindable var account: OnboardingModel
     @State private var draft: ProfileDraft
     @State private var errorMessage: String?
@@ -20,8 +21,8 @@ struct ProfileEditorView: View {
                     Text("About Me").font(.system(.largeTitle, design: .serif))
                     ProfileForm(draft: $draft)
                     Button("Save profile") { Task { await save() } }
-                        .buttonStyle(BrandActionButtonStyle()).tint(BrandTheme.ink)
-                        .foregroundStyle(BrandTheme.background)
+                        .buttonStyle(BrandActionButtonStyle()).tint(theme.primary)
+                        .foregroundStyle(theme.background)
                         .accessibilityIdentifier("profile.save")
                     if account.isBusy { ProgressView() }
                     if let errorMessage {
@@ -33,7 +34,7 @@ struct ProfileEditorView: View {
                 .padding(28).frame(maxWidth: 520).frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .foregroundStyle(BrandTheme.ink).background(BrandTheme.background)
+            .foregroundStyle(theme.ink).brandedBackground()
             .navigationTitle("").navigationBarTitleDisplayMode(.inline)
             .toolbar { BrandNavigationLogo() }
         }

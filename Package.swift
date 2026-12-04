@@ -12,7 +12,7 @@ let package = Package(
         .package(url: "https://github.com/supabase/supabase-swift.git", exact: "2.55.1")
     ],
     targets: [
-        .target(name: "NewToTownCore"),
+        .target(name: "NewToTownCore", resources: [.copy("Branding/Templates")]),
         .target(
             name: "NewToTownSupabase",
             dependencies: [
