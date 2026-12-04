@@ -21,11 +21,13 @@ struct ProfileCard<Photo: View, Actions: View>: View {
                 if let age {
                     Text("\(firstName), \(age)")
                         .font(.system(.title, design: .serif))
-                        .accessibilityLabel("Age: \(age)")
-                        .accessibilityIdentifier("profile.age")
+                        .accessibilityLabel(firstName)
+                        .accessibilityValue("Age: \(age)")
+                        .accessibilityIdentifier("profile.heading")
                 }
                 else {
                     Text(firstName).font(.system(.title, design: .serif))
+                        .accessibilityIdentifier("profile.heading")
                 }
             }
             photo()
